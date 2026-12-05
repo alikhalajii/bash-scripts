@@ -144,7 +144,17 @@ By default the log is `/tmp/ubuntu-maintain.<uid>.log`. After `--apply` that is 
 
 ## Supported systems
 
-Ubuntu 18.04 and later, and Debian. CI tests Ubuntu 20.04, 22.04, 24.04, and 26.04, and Debian 12 and 13: a dry run, then a real `--apply --mode monthly` in a throwaway container for each. 18.04 and 20.04 are past standard support and are best effort; the manifest shows a warning there.
+Ubuntu 18.04 and later, Debian 11 and later, and distributions built on them with apt and dpkg. The tool detects what is installed instead of checking the distribution's name.
+
+CI runs a dry run, a real `--apply --mode monthly`, and a second dry run that must find nothing left to remove, each in a throwaway container of:
+
+- Ubuntu 18.04, 20.04, 22.04, 24.04 and 26.04
+- Debian 11, 12 and 13
+- Devuan 6 (no systemd)
+- Linux Mint 22 (its base image, with Mint's own repositories)
+- Debian testing and sid, and Kali rolling: reported, but they never fail CI, because rolling releases can break upstream for a day
+
+18.04 and 20.04 are past standard support and are best effort; the manifest shows a warning there. Containers have no snap, flatpak, fwupd or Docker, so those phases are tested with stand-ins instead (see [Development](#development)).
 
 Requires bash 4.4+ and `sudo` (for `--apply`). snap, flatpak, needrestart, fwupd, Docker, and topgrade are optional. See [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md).
 
@@ -159,14 +169,14 @@ pre-commit run --all-files     # run the commit checks on the whole repo
 pre-commit run --all-files --hook-stage pre-push   # run the test suite
 ```
 
-CI (`.github/workflows/ci.yml`) runs the same two `pre-commit` commands, plus a dry run and a real monthly `--apply` in Ubuntu 20.04–26.04 and Debian 12–13 containers, and the Docker end-to-end test on Docker 28 and 29. Details: [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md#development).
+CI (`.github/workflows/ci.yml`) runs the same two `pre-commit` commands, plus the distribution containers listed under [Supported systems](#supported-systems), and the Docker end-to-end test on Docker 28 and 29. Details: [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md#development).
 
 ### Repository layout
 
 ```text
 bin/ubuntu-maintain     CLI entry point
 lib/ubuntu-maintain/    modules (probe, manifest, apt, snap, flatpak, journal, topgrade, docker, firmware, stability, summary)
-tests/                  bats tests; tests/fixtures/ holds sample tool output; tests/e2e/ the Docker end-to-end test
+tests/                  bats tests; tests/fixtures/ holds sample tool output; tests/e2e/ the container and Docker end-to-end checks
 docs/                   requirements, troubleshooting, operational notes (docs/solutions/)
 update-script.sh        legacy wrapper, same as `ubuntu-maintain --apply`
 .pre-commit-config.yaml pinned quality checks (local hooks and CI)
