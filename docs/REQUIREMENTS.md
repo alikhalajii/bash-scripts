@@ -2,12 +2,12 @@
 
 ## Running ubuntu-maintain
 
-| Requirement              | Notes                                                                                               |
-| ------------------------ | --------------------------------------------------------------------------------------------------- |
-| Ubuntu 18.04+ or Debian  | CI tests Ubuntu 20.04, 22.04, 24.04, 26.04. 18.04 and 20.04 are past standard support: best effort. |
-| bash 4.4+                | Uses associative arrays.                                                                            |
-| apt-get, GNU coreutils   | Present on every Ubuntu/Debian install.                                                             |
-| sudo, or running as root | Needed for `--apply` only.                                                                          |
+| Requirement               | Notes                                                                                              |
+| ------------------------- | -------------------------------------------------------------------------------------------------- |
+| Ubuntu 18.04+, Debian 11+ | Or a distribution built on them; tested ones: [Supported systems](../README.md#supported-systems). |
+| bash 4.4+                 | Uses associative arrays.                                                                           |
+| apt-get, GNU coreutils    | Present on every Ubuntu/Debian install.                                                            |
+| sudo, or running as root  | Needed for `--apply` only.                                                                         |
 
 Optional. Each is detected at runtime, and its phase is skipped when it is missing or has nothing installed:
 
@@ -47,12 +47,13 @@ To run `tests/run-tests.sh` directly instead, put bats 1.5 or newer on your PATH
 
 The tests do not need root and do not change the system. Their logs and temporary files go to a per-test directory that is removed afterwards, and `/boot` and `/proc` are replaced by empty test folders. `fwupdmgr` is replaced by a stub, so no test talks to the firmware daemon. No test reaches a Docker daemon either: Docker is "not installed" by default, and the Docker tests use a fake `docker` (`tests/fixtures/docker/fake-docker`) that reads small state files.
 
-To repeat CI's container check locally (needs Docker; `--apply` changes only the throwaway container):
+To repeat CI's check of one distribution locally (needs Docker and network; `--apply` changes only the throwaway container):
 
 ```bash
-docker run --rm -v "$PWD":/r:ro debian:13 bash -c 'cp -r /r /x && chown -R root:root /x && chmod -R go-w /x && cd /x &&
-  apt-get update -qq && ./bin/ubuntu-maintain --apply --mode monthly --ignore-stability'
+tests/e2e/distro-check.sh debian:13    # any image from the CI list, e.g. ubuntu:18.04
 ```
+
+It prints `distro (debian:13): ok`, or the check that failed with the last lines of output.
 
 To run the Docker end-to-end test (needs Docker and network on first use):
 
