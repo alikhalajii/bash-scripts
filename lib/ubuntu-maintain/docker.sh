@@ -261,6 +261,7 @@ um_docker_in_container() {
   return 1
 }
 
+# Docker capability defaults: not available, nothing to note, counts n/a.
 um_docker_probe_reset() {
   UM_CAP[docker_available]=0 UM_CAP[docker_running]=n/a UM_CAP[docker_note]="" UM_CAP[docker_hint]=""
   UM_CAP[docker_removable_images]=n/a UM_CAP[docker_stopped_containers]=n/a
